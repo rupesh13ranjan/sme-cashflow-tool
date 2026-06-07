@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SME Cash Flow Intelligence — Rupesh Ranjan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --accent: #00d4aa;
+    --danger: #ff4444;
+    --warn: #ffaa00;
+    --safe: #00d4aa;
+    --text: #e8e8e8;
+    --muted: #666666;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-decoration: none; }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a { font-family: var(--mono); font-size: 12px; color: var(--muted); text-decoration: none; letter-spacing: 0.06em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 120px 48px 100px;
+  }
+
+  .tool-header {
+    margin-bottom: 48px;
+  }
+
+  .tool-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    margin-bottom: 20px;
+  }
+
+  .tool-status::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(24px, 3.5vw, 40px);
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .tool-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 8px;
+  }
+
+  .version-tabs {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+    width: fit-content;
+  }
+
+  .v-tab {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 10px 24px;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--muted);
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .v-tab.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .form-section {
+    background: var(--surface);
+    padding: 28px;
+  }
+
+  .form-section.full { grid-column: 1 / -1; }
+
+  .form-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+  }
+
+  .field select option { background: #1a1a1a; }
+
+  /* Debtor entries */
+  .debtor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .debtor-entry {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .debtor-entry input, .debtor-entry select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 8px 10px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  .debtor-entry input:focus, .debtor-entry select:focus { border-color: var(--accent); }
+
+  .debtor-header {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr auto;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .debtor-header span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .btn-remove {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-remove:hover { border-color: var(--danger); color: var(--danger); }
+
+  .btn-add {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: transparent;
+    border: 1px dashed rgba(0,212,170,0.3);
+    padding: 8px 16px;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .btn-add:hover { border-color: var(--accent); background: rgba(0,212,170,0.05); }
+
+  /* Submit */
+  .btn-analyze {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 48px;
+  }
+
+  .btn-analyze:hover { background: #00ffcc; }
+
+  /* Results */
+  .results { display: none; }
+  .results.visible { display: block; }
+
+  .results-header {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Status card */
+  .status-card {
+    padding: 28px 32px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .status-card.danger { border-color: var(--danger); background: rgba(255,68,68,0.05); }
+  .status-card.warning { border-color: var(--warn); background: rgba(255,170,0,0.05); }
+  .status-card.safe { border-color: var(--safe); background: rgba(0,212,170,0.05); }
+
+  .status-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .status-title {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .status-card.danger .status-title { color: var(--danger); }
+  .status-card.warning .status-title { color: var(--warn); }
+  .status-card.safe .status-title { color: var(--safe); }
+
+  .status-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* Summary metrics */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .summary-metric {
+    background: var(--surface);
+    padding: 20px 24px;
+  }
+
+  .summary-metric-val {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .summary-metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .val-danger { color: var(--danger); }
+  .val-warn { color: var(--warn); }
+  .val-safe { color: var(--safe); }
+  .val-neutral { color: var(--text); }
+
+  /* Cash flow chart */
+  .chart-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .chart-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 140px;
+    margin-bottom: 8px;
+  }
+
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    min-height: 4px;
+    transition: height 0.5s ease;
+    position: relative;
+  }
+
+  .chart-bar.positive { background: rgba(0,212,170,0.6); }
+  .chart-bar.negative { background: rgba(255,68,68,0.6); }
+  .chart-bar.warning-bar { background: rgba(255,170,0,0.6); }
+
+  .chart-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+  }
+
+  /* Receivables table */
+  .receivables-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 13px;
+  }
+
+  .receivables-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .receivables-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .risk-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .risk-high { background: rgba(255,68,68,0.15); color: var(--danger); }
+  .risk-medium { background: rgba(255,170,0,0.15); color: var(--warn); }
+  .risk-low { background: rgba(0,212,170,0.15); color: var(--safe); }
+
+  /* Actions */
+  .actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .action-item {
+    background: var(--surface);
+    padding: 20px 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .action-priority {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .priority-critical { background: rgba(255,68,68,0.15); color: var(--danger); }
+  .priority-high { background: rgba(255,170,0,0.15); color: var(--warn); }
+  .priority-medium { background: rgba(0,212,170,0.15); color: var(--safe); }
+
+  .action-text strong {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .action-text p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* V2 teaser */
+  .v2-teaser {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid rgba(0,136,255,0.4);
+    padding: 32px;
+    margin-bottom: 48px;
+  }
+
+  .v2-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .v2-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    opacity: 0.5;
+  }
+
+  .v2-teaser h3 {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .v2-teaser p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .v2-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .v2-feature {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+
+  .v2-feature-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .v2-feature p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* PM Note */
+  .pm-note {
+    background: #0a0f0d;
+    border: 1px solid rgba(0,212,170,0.15);
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+
+  .pm-note-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pm-note p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer p { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  footer a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .container { padding: 100px 24px 60px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .debtor-entry { grid-template-columns: 1fr 1fr; }
+    .v2-features { grid-template-columns: 1fr; }
+    footer { padding: 24px; flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">RR.PM</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="casestudy.html">Case Study</a></li>
+    <li><a href="tool.html">SME Tool</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+  <div class="tool-header">
+    <div class="tool-status">V1 LIVE · Cash Flow + Receivables Intelligence</div>
+    <h1>SME Cash Flow<br>Intelligence Tool</h1>
+    <p class="tool-desc">Built to validate a product concept: giving Indian wholesale traders a forward-looking view of their cash position and receivables risk — before a crisis hits.</p>
+  </div>
+
+  <div class="version-tabs">
+    <button class="v-tab active">V1 · Live</button>
+    <button class="v-tab" style="opacity:0.5;cursor:default;">V2 · Inventory Intel (In Progress)</button>
+  </div>
+
+  <div class="pm-note">
+    <div class="pm-note-label">PM Context</div>
+    <p>This tool was built to test a hypothesis: that Indian wholesale traders face predictable cash crises driven by receivables mismatches and concentration risk — and that a simple intelligence layer on top of data they already have could prevent them. The inputs are designed around how a wholesaler actually thinks, not how an accountant does.</p>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-grid">
+    <div class="form-section">
+      <div class="form-section-label">Business Basics</div>
+      <div class="field">
+        <label>Business Type</label>
+        <select id="bizType">
+          <option value="fabric">Fabric / Textile</option>
+          <option value="fmcg">FMCG / Grocery</option>
+          <option value="steel">Steel / Hardware</option>
+          <option value="electronics">Electronics</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Monthly Average Sales (₹)</label>
+        <input type="number" id="monthlySales" placeholder="e.g. 800000" min="0">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">Current Cash Position</div>
+      <div class="field">
+        <label>Cash in Hand / Bank Right Now (₹)</label>
+        <input type="number" id="cashNow" placeholder="e.g. 80000" min="0">
+      </div>
+      <div class="field">
+        <label>Current Stock Value (₹)</label>
+        <input type="number" id="stockValue" placeholder="e.g. 400000" min="0">
+      </div>
+      <div class="field">
+        <label>Stock Will Last (weeks)</label>
+        <select id="stockWeeks">
+          <option value="1">1 week</option>
+          <option value="2" selected>2 weeks</option>
+          <option value="3">3 weeks</option>
+          <option value="4">4 weeks</option>
+          <option value="6">6 weeks</option>
+          <option value="8">8+ weeks</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section full">
+      <div class="form-section-label">Who Owes You (Receivables) — Up to 6 customers</div>
+      <div class="debtor-header">
+        <span>Customer Name</span>
+        <span>Amount Owed (₹)</span>
+        <span>Days Overdue</span>
+        <span></span>
+      </div>
+      <div class="debtor-list" id="debtorList">
+        <div class="debtor-entry">
+          <input type="text" placeholder="Customer name" class="d-name">
+          <input type="number" placeholder="Amount ₹" class="d-amount" min="0">
+          <select class="d-days">
+            <option value="0">Current (0–30 days)</option>
+            <option value="30">Delayed (30–60 days)</option>
+            <option value="60">Overdue (60+ days)</option>
+          </select>
+          <button class="btn-remove" onclick="removeDebtor(this)">✕</button>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addDebtor()">+ Add Customer</button>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">What You Owe (Payables)</div>
+      <div class="field">
+        <label>Supplier Payment Due (₹)</label>
+        <input type="number" id="supplierDue" placeholder="e.g. 200000" min="0">
+      </div>
+      <div class="field">
+        <label>Due In (weeks)</label>
+        <select id="supplierWeeks">
+          <option value="1">This week</option>
+          <option value="2">2 weeks</option>
+          <option value="3">3 weeks</option>
+          <option value="4">4 weeks</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">Fixed Monthly Costs</div>
+      <div class="field">
+        <label>Rent (₹/month)</label>
+        <input type="number" id="rent" placeholder="e.g. 30000" min="0">
+      </div>
+      <div class="field">
+        <label>Staff / Labour (₹/month)</label>
+        <input type="number" id="staff" placeholder="e.g. 40000" min="0">
+      </div>
+      <div class="field">
+        <label>Loan EMI / Other Fixed (₹/month)</label>
+        <input type="number" id="emi" placeholder="e.g. 15000" min="0">
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-analyze" onclick="analyze()">ANALYSE MY CASH POSITION →</button>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="results-header">ANALYSIS RESULTS</div>
+
+    <div id="statusCard"></div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="chart-container">
+      <div class="chart-title">12-WEEK CASH POSITION FORECAST</div>
+      <div class="chart-bars" id="chartBars"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(0,212,170,0.6)"></div>Positive</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,170,0,0.6)"></div>Low (under 20%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,68,68,0.6)"></div>Cash Gap</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;font-family:var(--mono);font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;">Receivables Risk Assessment</div>
+    <table class="receivables-table" id="receivablesTable"></table>
+
+    <div style="margin:24px 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;">Recommended Actions</div>
+    <div class="actions-list" id="actionsList"></div>
+
+    <!-- V2 Teaser -->
+    <div class="v2-teaser">
+      <div class="v2-tag">V2 · IN DEVELOPMENT</div>
+      <h3>Inventory Intelligence Layer</h3>
+      <p>V1 tells you where your cash stands today and where your receivables risk sits. V2 adds the inventory layer — connecting stock velocity, reorder timing, and working capital to give you a complete picture of when to buy, how much, and how to finance it.</p>
+      <div class="v2-features">
+        <div class="v2-feature">
+          <div class="v2-feature-title">SKU Velocity Tracking</div>
+          <p>Which products are tying up capital vs turning fast. Identify dead stock before it becomes a cash problem.</p>
+        </div>
+        <div class="v2-feature">
+          <div class="v2-feature-title">Reorder Timing Intelligence</div>
+          <p>Connect stock runway to cash position to tell you the optimal reorder window — not just when stock runs out.</p>
+        </div>
+        <div class="v2-feature">
+          <div class="v2-feature-title">Procurement Risk Flags</div>
+          <p>Alert when planned procurement would create a cash gap given current receivables collection pace.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 Rupesh Ranjan</p>
+  <div style="display:flex;gap:24px;">
+    <a href="mailto:rupesh13ranjan@gmail.com">rupesh13ranjan@gmail.com</a>
+    <a href="https://linkedin.com/in/rupesh-ranjan-240532152" target="_blank">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+  function fmt(n) {
+    if (n >= 100000) return '₹' + (n/100000).toFixed(1) + 'L';
+    if (n >= 1000) return '₹' + (n/1000).toFixed(0) + 'K';
+    return '₹' + n.toFixed(0);
+  }
+
+  function addDebtor() {
+    const list = document.getElementById('debtorList');
+    if (list.children.length >= 6) return;
+    const div = document.createElement('div');
+    div.className = 'debtor-entry';
+    div.innerHTML = `
+      <input type="text" placeholder="Customer name" class="d-name">
+      <input type="number" placeholder="Amount ₹" class="d-amount" min="0">
+      <select class="d-days">
+        <option value="0">Current (0–30 days)</option>
+        <option value="30">Delayed (30–60 days)</option>
+        <option value="60">Overdue (60+ days)</option>
+      </select>
+      <button class="btn-remove" onclick="removeDebtor(this)">✕</button>
+    `;
+    list.appendChild(div);
+  }
+
+  function removeDebtor(btn) {
+    const list = document.getElementById('debtorList');
+    if (list.children.length > 1) btn.parentElement.remove();
+  }
+
+  function analyze() {
+    const monthlySales = parseFloat(document.getElementById('monthlySales').value) || 0;
+    const cashNow = parseFloat(document.getElementById('cashNow').value) || 0;
+    const stockValue = parseFloat(document.getElementById('stockValue').value) || 0;
+    const stockWeeks = parseInt(document.getElementById('stockWeeks').value);
+    const supplierDue = parseFloat(document.getElementById('supplierDue').value) || 0;
+    const supplierWeeks = parseInt(document.getElementById('supplierWeeks').value);
+    const rent = parseFloat(document.getElementById('rent').value) || 0;
+    const staff = parseFloat(document.getElementById('staff').value) || 0;
+    const emi = parseFloat(document.getElementById('emi').value) || 0;
+
+    // Collect debtors
+    const debtors = [];
+    document.querySelectorAll('.debtor-entry').forEach(row => {
+      const name = row.querySelector('.d-name').value || 'Customer';
+      const amount = parseFloat(row.querySelector('.d-amount').value) || 0;
+      const days = parseInt(row.querySelector('.d-days').value);
+      if (amount > 0) debtors.push({ name, amount, days });
+    });
+
+    if (monthlySales === 0 || cashNow === 0) {
+      alert('Please fill in at least Monthly Sales and Current Cash.');
+      return;
+    }
+
+    // Core calculations
+    const weeklySales = monthlySales / 4;
+    const weeklyFixed = (rent + staff + emi) / 4;
+    const totalReceivables = debtors.reduce((s, d) => s + d.amount, 0);
+
+    // Collection timing: current = week 2, delayed = week 4-5, overdue = week 7+
+    const collectionSchedule = {};
+    debtors.forEach(d => {
+      let collectWeek;
+      if (d.days === 0) collectWeek = 2;
+      else if (d.days === 30) collectWeek = 4;
+      else collectWeek = 7;
+      collectionSchedule[collectWeek] = (collectionSchedule[collectWeek] || 0) + d.amount;
+    });
+
+    // Build 12-week cash flow
+    const weeks = [];
+    let runningCash = cashNow;
+    let cashGapWeek = null;
+
+    for (let w = 1; w <= 12; w++) {
+      const inflow = (weeklySales * 0.6) + (collectionSchedule[w] || 0); // 60% of sales collected weekly
+      let outflow = weeklyFixed;
+      if (w === supplierWeeks) outflow += supplierDue;
+      runningCash = runningCash + inflow - outflow;
+      if (runningCash < 0 && !cashGapWeek) cashGapWeek = w;
+      weeks.push({ week: w, balance: runningCash });
+    }
+
+    // Concentration risk
+    const highestDebtor = debtors.reduce((max, d) => d.amount > (max.amount || 0) ? d : max, {});
+    const concentrationRisk = totalReceivables > 0 && (highestDebtor.amount / totalReceivables) > 0.35;
+
+    // Receivables risk per debtor
+    const riskDebtors = debtors.map(d => ({
+      ...d,
+      risk: d.days === 60 ? 'HIGH' : d.days === 30 ? 'MEDIUM' : 'LOW',
+      pct: totalReceivables > 0 ? ((d.amount / totalReceivables) * 100).toFixed(0) : 0
+    }));
+
+    // Build actions
+    const actions = [];
+    if (cashGapWeek) {
+      actions.push({
+        priority: 'CRITICAL',
+        title: `Cash gap forecast in Week ${cashGapWeek}`,
+        desc: `Your cash position turns negative around week ${cashGapWeek}. Prioritise collecting overdue receivables before this point or delay the supplier payment if possible.`
+      });
+    }
+    const overdueDebtors = debtors.filter(d => d.days === 60);
+    if (overdueDebtors.length > 0) {
+      actions.push({
+        priority: 'HIGH',
+        title: `Follow up on ${overdueDebtors.length} overdue account${overdueDebtors.length > 1 ? 's' : ''}`,
+        desc: `${overdueDebtors.map(d => d.name).join(', ')} — combined exposure ${fmt(overdueDebtors.reduce((s,d) => s+d.amount, 0))} — are 60+ days overdue. These carry the highest risk of becoming bad debt.`
+      });
+    }
+    if (concentrationRisk) {
+      actions.push({
+        priority: 'HIGH',
+        title: 'High concentration risk detected',
+        desc: `${highestDebtor.name} represents over 35% of your total receivables (${fmt(highestDebtor.amount)}). A single delayed payment from this customer will significantly impact your cash position.`
+      });
+    }
+    if (stockWeeks <= 2 && !cashGapWeek) {
+      actions.push({
+        priority: 'MEDIUM',
+        title: 'Stock running low — plan reorder',
+        desc: `Your current stock lasts ${stockWeeks} week${stockWeeks > 1 ? 's' : ''}. Plan your next order now to avoid a supply gap, especially if you're extending credit to buyers.`
+      });
+    }
+    if (actions.length === 0) {
+      actions.push({
+        priority: 'MEDIUM',
+        title: 'Cash position looks stable',
+        desc: 'No critical flags detected. Continue monitoring receivables collection pace and maintain your current payment discipline with suppliers.'
+      });
+    }
+
+    // Render results
+    const maxAbs = Math.max(...weeks.map(w => Math.abs(w.balance)), 1);
+
+    // Status card
+    let statusHTML;
+    if (cashGapWeek) {
+      statusHTML = `<div class="status-card danger"><div class="status-icon">⚠</div><div><div class="status-title">Cash Gap Alert — Week ${cashGapWeek}</div><div class="status-desc">Based on your current receivables collection pace and upcoming payables, your cash position will turn negative around week ${cashGapWeek}. Action needed now.</div></div></div>`;
+    } else if (overdueDebtors.length > 0 || concentrationRisk) {
+      statusHTML = `<div class="status-card warning"><div class="status-icon">◈</div><div><div class="status-title">Watchlist — Receivables Risk Present</div><div class="status-desc">No immediate cash gap, but receivables risk flags need attention. Review the analysis below.</div></div></div>`;
+    } else {
+      statusHTML = `<div class="status-card safe"><div class="status-icon">✓</div><div><div class="status-title">Position Stable</div><div class="status-desc">No critical cash flow issues detected in the next 12 weeks based on current inputs.</div></div></div>`;
+    }
+    document.getElementById('statusCard').innerHTML = statusHTML;
+
+    // Summary metrics
+    const finalBalance = weeks[weeks.length - 1].balance;
+    document.getElementById('summaryGrid').innerHTML = `
+      <div class="summary-metric"><span class="summary-metric-val val-neutral">${fmt(cashNow)}</span><span class="summary-metric-label">Current cash position</span></div>
+      <div class="summary-metric"><span class="summary-metric-val ${totalReceivables > cashNow ? 'val-warn' : 'val-safe'}">${fmt(totalReceivables)}</span><span class="summary-metric-label">Total receivables outstanding</span></div>
+      <div class="summary-metric"><span class="summary-metric-val ${cashGapWeek ? 'val-danger' : 'val-safe'}">${cashGapWeek ? 'Week ' + cashGapWeek : 'None'}</span><span class="summary-metric-label">Projected cash gap</span></div>
+      <div class="summary-metric"><span class="summary-metric-val ${finalBalance < 0 ? 'val-danger' : 'val-safe'}">${fmt(Math.abs(finalBalance))}</span><span class="summary-metric-label">Projected 12-week closing balance</span></div>
+    `;
+
+    // Chart
+    const chartHTML = weeks.map(w => {
+      const pct = Math.abs(w.balance) / maxAbs * 100;
+      const cls = w.balance < 0 ? 'negative' : (w.balance < monthlySales * 0.1 ? 'warning-bar' : 'positive');
+      return `<div class="chart-bar-wrap"><div class="chart-bar ${cls}" style="height:${Math.max(pct, 3)}%"></div><div class="chart-label">W${w.week}</div></div>`;
+    }).join('');
+    document.getElementById('chartBars').innerHTML = chartHTML;
+
+    // Receivables table
+    if (riskDebtors.length > 0) {
+      document.getElementById('receivablesTable').innerHTML = `
+        <thead><tr><th>Customer</th><th>Amount Owed</th><th>Status</th><th>% of Total</th><th>Risk</th></tr></thead>
+        <tbody>${riskDebtors.map(d => `
+          <tr>
+            <td>${d.name}</td>
+            <td>${fmt(d.amount)}</td>
+            <td style="color:var(--muted)">${d.days === 0 ? 'Current' : d.days === 30 ? '30–60 days' : '60+ days'}</td>
+            <td>${d.pct}%</td>
+            <td><span class="risk-badge risk-${d.risk.toLowerCase()}">${d.risk}</span></td>
+          </tr>
+        `).join('')}</tbody>
+      `;
+    } else {
+      document.getElementById('receivablesTable').innerHTML = '<tbody><tr><td colspan="5" style="color:var(--muted);text-align:center;padding:20px">No receivables entered</td></tr></tbody>';
+    }
+
+    // Actions
+    document.getElementById('actionsList').innerHTML = actions.map(a => `
+      <div class="action-item">
+        <span class="action-priority priority-${a.priority.toLowerCase()}">${a.priority}</span>
+        <div class="action-text"><strong>${a.title}</strong><p>${a.desc}</p></div>
+      </div>
+    `).join('');
+
+    // Show results
+    const resultsEl = document.getElementById('results');
+    resultsEl.classList.add('visible');
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study: Diet Plan ML Engine — Rupesh Ranjan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --accent: #00d4aa;
+    --accent2: #0088ff;
+    --text: #e8e8e8;
+    --muted: #666666;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-decoration: none; }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a { font-family: var(--mono); font-size: 12px; color: var(--muted); text-decoration: none; letter-spacing: 0.06em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 140px 48px 100px;
+  }
+
+  .back {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 48px;
+    transition: color 0.2s;
+  }
+
+  .back:hover { color: var(--accent); }
+
+  .cs-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .cs-intro {
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 56px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 300;
+  }
+
+  /* Outcome metrics */
+  .outcomes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 64px;
+  }
+
+  .outcome {
+    background: var(--surface);
+    padding: 24px 28px;
+  }
+
+  .outcome-val {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .outcome-label {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Section blocks */
+  .cs-section {
+    margin-bottom: 56px;
+  }
+
+  .cs-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cs-section-label::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .cs-section h2 {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .cs-section p {
+    font-size: 15px;
+    color: #aaa;
+    line-height: 1.85;
+    margin-bottom: 16px;
+  }
+
+  /* Options table */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .option-card {
+    background: var(--surface);
+    padding: 20px 24px;
+  }
+
+  .option-card.chosen {
+    background: #0d1a16;
+    border-top: 2px solid var(--accent);
+  }
+
+  .option-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .option-card.chosen .option-label { color: var(--accent); }
+
+  .option-card h4 {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .option-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* HITL diagram */
+  .hitl-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 28px 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    min-width: 140px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .flow-step.highlight {
+    background: #0d1a16;
+    border-color: rgba(0,212,170,0.3);
+  }
+
+  .flow-step span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .flow-step strong {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .flow-step.highlight strong { color: var(--accent); }
+
+  .flow-arrow {
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--border);
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* Learnings */
+  .learnings {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 28px 32px;
+    margin-top: 24px;
+  }
+
+  .learnings h4 {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .learnings ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .learnings li {
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1.7;
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .learnings li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* What next */
+  .next-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 24px;
+  }
+
+  .next-item {
+    background: var(--surface);
+    padding: 20px 24px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .next-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 24px;
+  }
+
+  .next-item p {
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .next-item strong {
+    color: var(--text);
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer p { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  footer a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .container { padding: 100px 24px 60px; }
+    .outcomes { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }
+    footer { padding: 24px; flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">RR.PM</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="casestudy.html">Case Study</a></li>
+    <li><a href="tool.html">SME Tool</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <a href="index.html" class="back">← Back to Home</a>
+
+  <div class="cs-tag">Case Study · Livofy · 2022–2024</div>
+  <h1>Proprietary ML Engine for<br>Personalised Diet Plans</h1>
+  <p class="cs-intro">
+    How we built an in-house ML model trained on a proprietary recipe database and thousands of nutritionist-approved plans — and then built a human-in-the-loop feedback system that turned every correction into a retraining signal, driving a compounding accuracy improvement that competitors could not replicate.
+  </p>
+
+  <div class="outcomes">
+    <div class="outcome">
+      <span class="outcome-val">30→5 min</span>
+      <span class="outcome-label">Nutritionist plan creation time after model deployment</span>
+    </div>
+    <div class="outcome">
+      <span class="outcome-val">70–85%</span>
+      <span class="outcome-label">Plan acceptance rate achieved through iterative retraining</span>
+    </div>
+    <div class="outcome">
+      <span class="outcome-val">10,000s</span>
+      <span class="outcome-label">Personalised plans generated across 4 health conditions</span>
+    </div>
+  </div>
+
+  <!-- Problem -->
+  <div class="cs-section">
+    <div class="cs-section-label">01 · Problem</div>
+    <h2>Personalisation at scale was breaking the team</h2>
+    <p>Livofy's model was built on human coaches — every user got a personalised diet plan created manually by a nutritionist. As the user base grew, this created a hard bottleneck: nutritionists were spending 25–30 minutes per plan, every plan was created from scratch, and quality varied significantly across the team.</p>
+    <p>The deeper problem was structural. Livofy served users across weight loss, diabetes, PCOD, and thyroid management — four conditions with fundamentally different macro requirements. A nutritionist who was strong on weight loss plans was often less confident on thyroid protocols. There was no system to capture and transfer that expertise.</p>
+    <p>We needed a way to scale personalised plan creation without scaling headcount linearly — and without sacrificing the clinical quality that defined the product.</p>
+  </div>
+
+  <!-- Constraints -->
+  <div class="cs-section">
+    <div class="cs-section-label">02 · Constraints</div>
+    <h2>What we couldn't do</h2>
+    <p>We had a large proprietary recipe database and years of nutritionist-approved plans as training data — but a small engineering team. We couldn't build a fully autonomous system and remove nutritionists from the loop: clinical accuracy was non-negotiable, and early model outputs had errors that could harm users on conditions like diabetes.</p>
+    <p>We also couldn't use a generic third-party API — our recipe database, condition-specific logic, and meal structures were proprietary and formed the core of our differentiation.</p>
+  </div>
+
+  <!-- Options considered -->
+  <div class="cs-section">
+    <div class="cs-section-label">03 · Options Considered</div>
+    <h2>Three approaches evaluated</h2>
+    <div class="options-grid">
+      <div class="option-card">
+        <div class="option-label">Option A · Rejected</div>
+        <h4>Template Library</h4>
+        <p>Pre-build 50–100 plan templates by condition and assign the closest match. Fast to build, but not truly personalised — users would notice duplication and churn.</p>
+      </div>
+      <div class="option-card chosen">
+        <div class="option-label">Option B · Chosen</div>
+        <h4>In-House ML + HITL</h4>
+        <p>Train a model on our proprietary data. Nutritionist reviews and corrects every output. Corrections become training data. Accuracy compounds over time.</p>
+      </div>
+      <div class="option-card">
+        <div class="option-label">Option C · Rejected</div>
+        <h4>Third-Party AI API</h4>
+        <p>Use an LLM to generate plans. Faster to prototype but no control over accuracy, no proprietary data flywheel, and clinical liability concerns with hallucinated nutritional values.</p>
+      </div>
+    </div>
+    <p>Option B was chosen because it was the only approach that got better over time using our own data — creating a compounding moat that a competitor couldn't replicate by switching on an API.</p>
+  </div>
+
+  <!-- What we built -->
+  <div class="cs-section">
+    <div class="cs-section-label">04 · What We Built</div>
+    <h2>The model and the feedback loop</h2>
+    <p>The ML model took user health parameters as input — health goal, medical condition, dietary preferences, lifestyle constraints — and generated a personalised 7-day diet plan by selecting and sequencing from the recipe database.</p>
+    <p>The critical product decision was how we handled the nutritionist review step. Rather than treating corrections as errors to be discarded, we built a structured feedback pipeline:</p>
+
+    <div class="hitl-flow">
+      <div class="flow-step">
+        <span>Input</span>
+        <strong>User Parameters</strong>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step highlight">
+        <span>ML Model</span>
+        <strong>Plan Generated</strong>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span>Review</span>
+        <strong>Nutritionist</strong>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step highlight">
+        <span>HITL Signal</span>
+        <strong>Edit Classified</strong>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span>Retraining</span>
+        <strong>Model Updated</strong>
+      </div>
+    </div>
+
+    <p>Every nutritionist correction was classified by condition type and meal slot — so we knew not just that the model was wrong, but precisely where and why. This enabled targeted retraining on specific weak areas rather than blanket updates, accelerating accuracy improvement.</p>
+    <p>We also introduced source iteration views — coaches could reference plans shared with users of similar conditions and dietary profiles, creating a knowledge-sharing layer that further reduced correction rates over time.</p>
+  </div>
+
+  <!-- Success metrics -->
+  <div class="cs-section">
+    <div class="cs-section-label">05 · How We Measured Success</div>
+    <h2>Edit rate as the north star</h2>
+    <p>We chose plan acceptance rate — the percentage of model-generated plans requiring no or minimal edits — as the primary accuracy metric. This was the right metric because it directly measured what we were trying to achieve: reducing nutritionist time while maintaining clinical quality.</p>
+    <p>We tracked edit rate by condition type and meal slot, which gave us a granular map of where the model was weakest. This drove the prioritisation of retraining cycles — conditions with the highest edit rate got the next round of focused training data.</p>
+  </div>
+
+  <!-- Learnings -->
+  <div class="cs-section">
+    <div class="cs-section-label">06 · What I'd Do Differently</div>
+    <h2>Honest learnings</h2>
+    <div class="learnings">
+      <h4>Retrospective</h4>
+      <ul>
+        <li>We should have built the edit classification system before launch, not after. The first 3 months of corrections were logged but not structured — we lost early training signal we could never recover.</li>
+        <li>We underestimated how much condition-specific variance mattered. The model trained well on weight loss (highest volume) but was weaker on thyroid and PCOD. We should have balanced training data artificially earlier.</li>
+        <li>Nutritionist onboarding to the review workflow took longer than expected. Behavioural change — getting experienced nutritionists to trust and use a structured correction form rather than just editing the output — required more change management than we planned for.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- What next -->
+  <div class="cs-section">
+    <div class="cs-section-label">07 · What I'd Build Next</div>
+    <h2>If I had 6 more months</h2>
+    <div class="next-items">
+      <div class="next-item">
+        <span class="next-num">01</span>
+        <div>
+          <strong>Dynamic plan adaptation</strong>
+          <p>Re-run the model weekly using updated food log compliance and weight trajectory data, so the plan evolves with the user rather than staying static after onboarding. Expected impact: significant improvement in 8-week retention.</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <span class="next-num">02</span>
+        <div>
+          <strong>Condition-specific model heads</strong>
+          <p>Split the single model into condition-specific variants for diabetes and PCOD, where macro requirements are significantly different. Would improve accuracy on these conditions without diluting the weight loss model's performance.</p>
+        </div>
+      </div>
+      <div class="next-item">
+        <span class="next-num">03</span>
+        <div>
+          <strong>B2B population intelligence layer</strong>
+          <p>Aggregate anonymised plan and outcome data for corporate clients — "78% of your diabetic employees are on low-GI plans, average weight loss in 90 days: 3.2kg." Turns the model from an internal tool into a client retention lever.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 Rupesh Ranjan</p>
+  <div style="display:flex;gap:24px;">
+    <a href="mailto:rupesh13ranjan@gmail.com">rupesh13ranjan@gmail.com</a>
+    <a href="https://linkedin.com/in/rupesh-ranjan-240532152" target="_blank">LinkedIn</a>
+  </div>
+</footer>
+
+</body>
+</html>
